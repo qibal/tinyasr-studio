@@ -323,19 +323,52 @@ class StudioHTTPHandler(SimpleHTTPRequestHandler):
 
 
 # ==================== WIN32 CLIPBOARD & SENDINPUT ====================
+# Explicit 64-bit signatures prevent pointer truncation / access violations on Win64
+kernel32.GlobalAlloc.argtypes = [wt.UINT, ctypes.c_size_t]
+kernel32.GlobalAlloc.restype = wt.HGLOBAL
+kernel32.GlobalLock.argtypes = [wt.HGLOBAL]
+kernel32.GlobalLock.restype = ctypes.c_void_p
+kernel32.GlobalUnlock.argtypes = [wt.HGLOBAL]
+kernel32.GlobalUnlock.restype = wt.BOOL
+kernel32.GlobalFree.argtypes = [wt.HGLOBAL]
+kernel32.GlobalFree.restype = wt.HGLOBAL
+
+user32.OpenClipboard.argtypes = [wt.HWND]
+user32.OpenClipboard.restype = wt.BOOL
+user32.EmptyClipboard.argtypes = []
+user32.EmptyClipboard.restype = wt.BOOL
+user32.SetClipboardData.argtypes = [wt.UINT, wt.HANDLE]
+user32.SetClipboardData.restype = wt.HANDLE
+user32.CloseClipboard.argtypes = []
+user32.CloseClipboard.restype = wt.BOOL
+
+
 def set_clipboard_text(text: str) -> None:
-    if not user32.OpenClipboard(None):
-        return
+    opened = False
+    for _ in range(5):
+        if user32.OpenClipboard(None):
+            opened = True
+            break
+        time.sleep(0.03)
+    if not opened:
+        raise RuntimeError("Clipboard is busy")
     try:
         user32.EmptyClipboard()
         encoded = (text + "\0").encode("utf-16-le")
         hmem = kernel32.GlobalAlloc(GMEM_MOVEABLE, len(encoded))
         if not hmem:
-            return
+            raise MemoryError("GlobalAlloc failed")
         ptr = kernel32.GlobalLock(hmem)
-        ctypes.memmove(ptr, encoded, len(encoded))
-        kernel32.GlobalUnlock(hmem)
-        user32.SetClipboardData(CF_UNICODETEXT, hmem)
+        if not ptr:
+            kernel32.GlobalFree(hmem)
+            raise MemoryError("GlobalLock failed")
+        try:
+            ctypes.memmove(ptr, encoded, len(encoded))
+        finally:
+            kernel32.GlobalUnlock(hmem)
+        if not user32.SetClipboardData(CF_UNICODETEXT, hmem):
+            kernel32.GlobalFree(hmem)
+            raise RuntimeError("SetClipboardData failed")
     finally:
         user32.CloseClipboard()
 

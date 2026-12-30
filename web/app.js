@@ -1103,9 +1103,16 @@ async function copyText(text) {
   const clean = (text || "").trim();
   if (!clean) return;
   try {
+    let copied = false;
     if (api()?.copy_text) {
-      await api().copy_text(clean);
-    } else {
+      try {
+        await api().copy_text(clean);
+        copied = true;
+      } catch (e) {
+        console.warn("Native copy failed, falling back to browser clipboard:", e);
+      }
+    }
+    if (!copied) {
       await navigator.clipboard.writeText(clean);
     }
     toast("✓ Copied to clipboard");
