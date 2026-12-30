@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TinyASR Studio</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="mode-full is-pinned">
+<div class="shell">
+
+  <!-- ==================== MINI FLOATING PILL ==================== -->
+  <div class="mini-bar" id="miniBar">
+    <div class="drag-grip" data-drag title="Drag window">
+      <svg viewBox="0 0 16 16" width="12" height="14" fill="currentColor">
+        <circle cx="5" cy="3.5" r="1.2"/><circle cx="11" cy="3.5" r="1.2"/>
+        <circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/>
+        <circle cx="5" cy="12.5" r="1.2"/><circle cx="11" cy="12.5" r="1.2"/>
+      </svg>
+    </div>
+
+    <button class="mini-rec" id="miniRecBtn" disabled title="Record / Stop (Ctrl+Alt+Space)">
+      <svg id="miniRecIcon" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+        <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
+      </svg>
+    </button>
+
+    <div class="mini-mid" data-drag title="Drag window · Double-click to expand">
+      <div class="mini-top-line">
+        <canvas class="mini-meter" id="miniMeter" width="132" height="28"></canvas>
+        <span class="mini-status" id="miniStatus">Loading engine…</span>
+      </div>
+      <div class="mini-preview empty" id="miniPreview">Click Record or press Ctrl+Alt+Space</div>
+    </div>
+
+    <div class="mini-actions">
+      <button class="icon-btn danger" id="miniClearBtn" disabled title="Clear recording and transcript">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="miniCopyBtn" disabled title="Copy transcript">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+      </button>
+      <button class="icon-btn active" id="miniPinBtn" title="Toggle Floating / Normal window">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="miniExpandBtn" title="Expand to full studio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+        </svg>
+      </button>
+      <button class="icon-btn danger" id="miniCloseBtn" title="Close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== FULL DESKTOP STUDIO ==================== -->
+  <div class="full-view">
+    <!-- Custom Titlebar -->
+    <header class="titlebar">
+      <div class="title-drag" data-drag>
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v5a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z"/>
+          </svg>
+        </span>
+        <span class="brand-title">TinyASR Studio</span>
+        <span class="status-chip busy" id="statusChip">
+          <span class="status-dot"></span>
+          <span id="statusText">Loading local engine…</span>
+        </span>
+      </div>
+
+      <div class="title-controls">
+        <button class="pill-toggle active" id="pinBtn" title="Switch between always-on-top floating mode and normal desktop window">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 1 1 0 0 0 1-1V4a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1 1 1 0 0 1 1 1z"/>
+          </svg>
+          <span id="pinLabel">Floating</span>
+        </button>
+
+        <button class="pill-toggle" id="miniModeBtn" title="Switch to compact floating pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>
+          </svg>
+          <span>Mini</span>
+        </button>
+
+        <button class="icon-btn" id="minWinBtn" title="Minimize">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+
+        <button class="icon-btn danger" id="closeWinBtn" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Action Deck -->
+    <section class="deck">
+      <button class="rec-btn" id="micBtn" disabled>
+        <span class="dot-ic"></span>
+        <span id="micLabel">Record</span>
+        <span class="rec-kbd" id="hotkeyHint">Ctrl+Alt+Space</span>
+      </button>
+
+      <div class="meter-box">
+        <canvas class="meter-canvas" id="meterCanvas" width="320" height="52"></canvas>
+        <span class="meter-time" id="recTimer">00:00</span>
+      </div>
+
+      <div class="select-group">
+        <select class="sel" id="langSelect" disabled title="Select recognition language">
+          <option value="id">Indonesian (Local)</option>
+          <option value="ms">Malay (Local)</option>
+          <option value="auto">Auto-detect (tinylid)</option>
+        </select>
+        <button class="btn-soft" id="fileBtn" disabled title="Transcribe an audio or video file (MP3, WAV, M4A, MP4)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Audio/Video File</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Download Progress Banner -->
+    <div class="dl-banner" id="dlBanner" hidden>
+      <span id="dlText">Loading model…</span>
+      <div class="dl-track"><div class="dl-fill" id="dlFill"></div></div>
+    </div>
+
+    <!-- Main Transcript Area -->
+    <main class="main-area">
+      <div class="drop-overlay">
+        <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+        <div>Drop an audio or video file here</div>
+      </div>
+
+      <div class="player-wrap" id="playerWrap" hidden>
+        <audio id="player" controls></audio>
+      </div>
+
+      <div class="transcript-card">
+        <div class="transcript-head">
+          <span id="transcriptHeadLabel">Transcript · 100% On-Device (CPU WASM)</span>
+          <span class="lid-badge" id="lidBadge"></span>
+        </div>
+
+        <div class="transcript-scroll" id="out">
+          <div class="empty-state" id="emptyState">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+            <div class="lead">Ready to record or transcribe</div>
+            <div class="hint">Click <b>Record</b> or press <b>Ctrl+Alt+Space</b> from any app. You can also drag and drop audio or video files here.</div>
+          </div>
+        </div>
+
+        <div class="transcript-foot">
+          <span id="statsLabel">0 words · 0 paragraphs</span>
+          <span id="perfLabel">CPU WASM · offline</span>
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Action Bar -->
+    <footer class="action-bar">
+      <button class="btn-copy" id="copyBtn" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+        </svg>
+        <span id="copyLabel">Copy</span>
+      </button>
+
+      <button class="btn-soft" id="autoPasteBtn" title="Automatically copy and paste (Ctrl+V) into the last active app when recording stops">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+          <rect x="8" y="2" width="8" height="4" rx="1"/>
+        </svg>
+        <span>Auto-Paste</span>
+      </button>
+
+      <button class="btn-soft" id="tsBtn" title="Show timestamps on each paragraph">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+        </svg>
+        <span>Timestamps</span>
+      </button>
+
+      <div class="menu-wrap">
+        <button class="btn-soft" id="exportBtn" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Export</span>
+        </button>
+        <div class="popover" id="exportPop" hidden>
+          <button class="pop-item" id="expTxt"><span>Save Text (.txt)</span><span class="sub">Plain</span></button>
+          <button class="pop-item" id="expSrt"><span>Save Subtitles (.srt)</span><span class="sub">Timed</span></button>
+          <button class="pop-item" id="expWav" disabled><span>Save Recording (.wav)</span><span class="sub">16 kHz</span></button>
+        </div>
+      </div>
+
+      <button class="btn-soft" id="clearBtn" disabled title="Clear recording and transcript">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>
+        </svg>
+        <span>Clear</span>
+      </button>
+
+      <div class="spacer"></div>
+
+      <button class="btn-soft" id="historyBtn" title="Saved transcript history">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+        </svg>
+        <span>History</span>
+      </button>
+
+      <div class="menu-wrap">
+        <button class="btn-soft" id="settingsBtn" title="Window, microphone & model settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <div class="popover wide" id="settingsPop" hidden>
+          <div class="pop-sec">
+            <div class="pop-label">Window Mode</div>
+            <div class="pop-row">
+              <span>Always on top (floating)</span>
+              <button class="switch on" id="swOnTop" aria-label="Toggle always on top"></button>
+            </div>
+            <div class="pop-row">
+              <span>Mini floating pill</span>
+              <button class="switch" id="swMini" aria-label="Toggle mini mode"></button>
+            </div>
+            <div class="pop-label" style="margin-top:4px;">
+              <span>Opacity</span><span id="opacityVal">100%</span>
+            </div>
+            <input type="range" class="range" id="opacityRange" min="65" max="100" step="1" value="100">
+          </div>
+          <div class="pop-sec">
+            <div class="pop-label">Microphone &amp; Hotkey</div>
+            <select class="sel" id="micDeviceSel" style="width:100%;max-width:none;">
+              <option value="">System default microphone</option>
+            </select>
+            <div class="pop-row">
+              <span>Global hotkey <b>Ctrl+Alt+Space</b></span>
+              <button class="switch on" id="swHotkey" aria-label="Toggle global hotkey"></button>
+            </div>
+            <div class="pop-row">
+              <span>Auto-paste to last active app</span>
+              <button class="switch" id="swAutoPaste" aria-label="Toggle auto paste"></button>
+            </div>
+          </div>
+          <div class="pop-sec">
+            <button class="pop-item" id="openModelsBtn" style="padding:4px 2px;">
+              <span><b>Manage Language Models</b></span>
+              <span class="sub">Add languages →</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Resize grip for frameless full window -->
+  <div class="resize-grip" id="resizeGrip" title="Resize window"></div>
+</div>
+
+<!-- History Drawer -->
+<div class="drawer-backdrop" id="historyDrawer" hidden>
+  <div class="drawer">
+    <div class="drawer-head">
+      <span>Transcript History</span>
+      <div style="display:flex;gap:4px;">
+        <button class="mini-chip del" id="clearHistoryBtn" title="Delete all history">Clear all</button>
+        <button class="icon-btn" id="closeHistoryBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+    <input type="text" class="drawer-search" id="histSearch" placeholder="Search transcripts…">
+    <div class="drawer-body" id="histList"></div>
+  </div>
+</div>
+
+<!-- Model Manager Drawer -->
+<div class="drawer-backdrop" id="modelsDrawer" hidden>
+  <div class="drawer">
+    <div class="drawer-head">
+      <span>Language Models</span>
+      <button class="icon-btn" id="closeModelsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div style="padding:10px 14px 4px;font-size:11.5px;color:var(--muted);">
+      Cached offline in <code>models/</code> (~30–39 MB per pack). Runs locally on CPU via WebAssembly.
+    </div>
+    <div class="drawer-body" id="modelList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept="audio/*,video/*">
+
+<script src="workers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
