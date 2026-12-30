@@ -1,0 +1,14 @@
+models/*.gz
+models/*.tzf
+models/*.onnx
+models/*.bin
+models/*.tpar
+models/*.part
+data/
+dist/
+build/
+portable/
+*.spec
+__pycache__/
+*.pyc
+*.log
