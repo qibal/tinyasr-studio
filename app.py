@@ -32,6 +32,8 @@ else:
     BUNDLE_DIR = APP_HOME
 
 WEB_DIR = BUNDLE_DIR / "web"
+ASSETS_DIR = BUNDLE_DIR / "assets"
+ICON_PATH = ASSETS_DIR / "icon.ico"
 MODELS_DIR = APP_HOME / "models"
 DATA_DIR = APP_HOME / "data"
 CONFIG_PATH = DATA_DIR / "config.json"
@@ -630,6 +632,28 @@ def attach_webview2_permissions_and_resize(window, state_ref: dict, cfg: dict, a
             native.Resize += _on_resize
             rad0 = 18 if cfg.get("mini") else 12
             apply_rounded_region(hwnd, int(native.Width), int(native.Height), rad0)
+
+            # Apply custom window & taskbar icon
+            if ICON_PATH.exists():
+                try:
+                    from System.Drawing import Icon as DrawingIcon
+                    native.Icon = DrawingIcon(str(ICON_PATH))
+                except Exception:
+                    pass
+                try:
+                    IMAGE_ICON = 1
+                    LR_LOADFROMFILE = 0x0010
+                    WM_SETICON = 0x0080
+                    ICON_SMALL = 0
+                    ICON_BIG = 1
+                    hicon_big = user32.LoadImageW(None, str(ICON_PATH), IMAGE_ICON, 48, 48, LR_LOADFROMFILE)
+                    hicon_sml = user32.LoadImageW(None, str(ICON_PATH), IMAGE_ICON, 16, 16, LR_LOADFROMFILE)
+                    if hicon_big:
+                        user32.SendMessageW(hwnd, WM_SETICON, ICON_BIG, hicon_big)
+                    if hicon_sml:
+                        user32.SendMessageW(hwnd, WM_SETICON, ICON_SMALL, hicon_sml)
+                except Exception:
+                    pass
 
             api.set_on_top(cfg.get("on_top", True))
             if int(cfg.get("opacity", 100)) < 100:

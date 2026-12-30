@@ -3,7 +3,9 @@ cd /d "%~dp0"
 echo Building portable TinyASR-Studio.exe ...
 pyinstaller --noconfirm --clean --onefile --windowed ^
   --name "TinyASR-Studio" ^
+  --icon "assets\icon.ico" ^
   --add-data "web;web" ^
+  --add-data "assets;assets" ^
   --hidden-import "clr" ^
   --hidden-import "pythonnet" ^
   --hidden-import "webview.platforms.edgechromium" ^

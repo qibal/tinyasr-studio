@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/icon.svg" alt="TinyASR Studio Logo" width="96" height="96">
+</p>
+
 # TinyASR Studio
 
 A lightweight Windows desktop GUI for [dkaraush/tinyasr](https://github.com/dkaraush/tinyasr) — local, offline-capable speech-to-text powered by **Python + pywebview (Edge WebView2)** and **multi-threaded WebAssembly**.
